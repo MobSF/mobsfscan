@@ -5,6 +5,7 @@ See:
 https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/importing-external-issues/generic-issue-import-format
 """
 import json
+from io import StringIO
 
 from mobsfscan.formatters.sarif import format_rule_name
 
@@ -111,21 +112,15 @@ def build_issue(rule_id, issue_dict):
 def sonarqube_output(outfile, scan_results, version):
     """Return SonarQube generic issues JSON (rules + issues)."""
     del version  # kept for CLI signature compatibility
-    rules = []
-    issues = []
+    report = {'rules': [], 'issues': []}
     for rule_id, issue_dict in (scan_results.get('results') or {}).items():
-        rules.append(build_rule(rule_id, issue_dict))
-        issues.append(build_issue(rule_id, issue_dict))
+        report['rules'].append(build_rule(rule_id, issue_dict))
+        report['issues'].append(build_issue(rule_id, issue_dict))
 
-    report = {
-        'rules': rules,
-        'issues': issues,
-    }
-    jout = json.dumps(
-        report,
-        sort_keys=True,
-        indent=2,
-        separators=(',', ': '))
+    with StringIO() as buffer:
+        json.dump(report, buffer, sort_keys=True, indent=2, separators=(',', ': '))
+        del report
+        jout = buffer.getvalue()
     if outfile:
         with open(outfile, 'w') as of:
             of.write(jout)
