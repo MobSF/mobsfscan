@@ -1,0 +1,31 @@
+rules:
+  - id: android_device_identifier
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $TM.getDeviceId(...)
+          - pattern: |
+              $TM.getImei(...)
+          - pattern: |
+              $TM.getMeid(...)
+          - pattern: |
+              $TM.getSubscriberId(...)
+          - pattern: |
+              $TM.getSimSerialNumber(...)
+          - pattern: |
+              $TM.getLine1Number(...)
+    message: >-
+      The app collects persistent device or subscriber identifiers
+      (IMEI, MEID, IMSI, ICCID, or phone number) through TelephonyManager.
+      These identifiers cannot be reset by the user, can be used to track
+      them across apps, and must not be collected unless strictly required.
+      Use a resettable identifier such as the advertising ID instead.
+    languages:
+      - java
+    severity: WARNING
+    metadata:
+      cwe: cwe-200
+      owasp-mobile: m1
+      masvs: platform-1
+      reference: >-
+        https://developer.android.com/training/articles/user-data-ids
